@@ -570,7 +570,8 @@ public static class CommandRunner
             site.data from _data/ (JSON and YAML), each page's rendered
             content, and the wiki_body / wiki_title filters; _config.yml's
             wikidown.layouts and wikidown.root_page pick per-page layouts
-            and the page served as index.html.
+            and the page served as index.html, and wikidown.web_components
+            adds component modules and styles to every page.
 
             Options:
               --output     Required output directory

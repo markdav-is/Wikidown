@@ -12,6 +12,8 @@ public static class ThemeResources
         "_layouts/wikidown.html",
         "_includes/nav-tree.html",
         "assets/wikidown.css",
+        "assets/components/wikidown-gallery.js",
+        "assets/components/wikidown-gallery.css",
     };
 
     // Where the site root should send readers: /Home if the wiki has one,

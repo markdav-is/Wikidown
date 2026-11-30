@@ -19,9 +19,9 @@ public static partial class MarkdownPageRenderer
         .UseAutoIdentifiers(AutoIdentifierOptions.GitHub)
         .Build();
 
-    public static RenderedPage Render(string markdown, string fallbackTitle)
+    public static RenderedPage Render(string markdown, string fallbackTitle, IReadOnlyCollection<string>? heldTags = null)
     {
-        var html = RenderWithLinks(Parse(markdown), RewriteMarkdownLink, images: false);
+        var html = RenderWithLinks(Parse(markdown, heldTags),RewriteMarkdownLink, images: false);
         var title = PageTitle.FromMarkdown(markdown) ?? fallbackTitle;
         return new RenderedPage(title, html);
     }
@@ -32,9 +32,10 @@ public static partial class MarkdownPageRenderer
     /// link and image made site-absolute, since the host page usually sits
     /// in a different folder than the page the links were written for.
     /// </summary>
-    public static string RenderBody(string markdown, string pageLinkPath, string baseUrl, bool stripTitle)
+    public static string RenderBody(
+        string markdown, string pageLinkPath, string baseUrl, bool stripTitle, IReadOnlyCollection<string>? heldTags = null)
     {
-        var document = Parse(Breadcrumb.Strip(markdown));
+        var document = Parse(Breadcrumb.Strip(markdown), heldTags);
         if (stripTitle && document.FirstOrDefault(b => b is HeadingBlock { Level: 1 }) is { } h1)
             document.Remove(h1);
         var folder = pageLinkPath[..(pageLinkPath.LastIndexOf('/') + 1)];
@@ -74,25 +75,33 @@ public static partial class MarkdownPageRenderer
     /// The page body exactly as the site renders it, but with links left as
     /// written, for hosts (the web editor) that map links themselves.
     /// </summary>
-    public static string ToHtml(string markdown) => ToHtml(Parse(markdown));
+    public static string ToHtml(string markdown, IReadOnlyCollection<string>? heldTags = null) =>
+        ToHtml(Parse(markdown, heldTags));
 
-    private static MarkdownDocument Parse(string markdown) =>
-        Markdown.Parse(KeepSvgBlocksWhole(markdown), Pipeline);
+    private static MarkdownDocument Parse(string markdown, IReadOnlyCollection<string>? heldTags = null) =>
+        Markdown.Parse(KeepBlocksWhole(markdown, heldTags ?? []), Pipeline);
 
     // CommonMark ends a raw HTML block at the first blank line, so an inline
-    // SVG with one falls apart into paragraphs. Blank lines mean nothing in
-    // SVG markup; drop them between a line-opening <svg and its </svg>.
-    private static string KeepSvgBlocksWhole(string markdown)
+    // SVG, or a configured custom element such as a gallery, falls apart
+    // into paragraphs if it has one. Blank lines mean nothing inside that
+    // markup; drop them between a line-opening tag and its matching close.
+    private static string KeepBlocksWhole(string markdown, IReadOnlyCollection<string> heldTags)
     {
-        if (markdown.IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) return markdown;
+        var tags = heldTags.Prepend("svg")
+            .Where(t => markdown.Contains("<" + t, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (tags.Count == 0) return markdown;
 
         var lines = markdown.Split('\n');
         var drop = new HashSet<int>();
         var prose = LinkChecker.ProseLines(lines).ToHashSet();
         for (var i = 0; i < lines.Length; i++)
         {
-            if (!prose.Contains(i) || !SvgOpen().IsMatch(lines[i])) continue;
-            var close = Array.FindIndex(lines, i, l => l.Contains("</svg>", StringComparison.OrdinalIgnoreCase));
+            if (!prose.Contains(i)) continue;
+            var tag = tags.FirstOrDefault(t => OpenTag(t, anchored: true).IsMatch(lines[i]));
+            if (tag is null) continue;
+            var close = MatchingClose(lines, i, tag);
             if (close < 0) break;
             for (var j = i + 1; j < close; j++)
                 if (string.IsNullOrWhiteSpace(lines[j])) drop.Add(j);
@@ -101,8 +110,23 @@ public static partial class MarkdownPageRenderer
         return drop.Count == 0 ? markdown : string.Join('\n', lines.Where((_, i) => !drop.Contains(i)));
     }
 
-    [GeneratedRegex(@"^ {0,3}<svg[\s>]", RegexOptions.IgnoreCase)]
-    private static partial Regex SvgOpen();
+    // Counts nested opens of the same tag, so a gallery inside a gallery
+    // (or an <svg> inside an <svg>) closes at the right line.
+    private static int MatchingClose(string[] lines, int start, string tag)
+    {
+        var open = OpenTag(tag, anchored: false);
+        var close = new Regex($@"</{Regex.Escape(tag)}\s*>", RegexOptions.IgnoreCase);
+        var depth = 0;
+        for (var i = start; i < lines.Length; i++)
+        {
+            depth += open.Matches(lines[i]).Count - close.Matches(lines[i]).Count;
+            if (depth <= 0) return i;
+        }
+        return -1;
+    }
+
+    private static Regex OpenTag(string tag, bool anchored) =>
+        new((anchored ? "^ {0,3}" : "") + $@"<{Regex.Escape(tag)}(?=[\s/>]|$)", RegexOptions.IgnoreCase);
 
     private static string ToHtml(MarkdownDocument document)
     {

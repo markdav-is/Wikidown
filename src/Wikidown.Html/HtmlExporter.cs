@@ -42,7 +42,7 @@ public static class HtmlExporter
         var markdown = pages.ToDictionary(p => p.ToLinkPath(), p => repo.Read(p).Markdown, StringComparer.OrdinalIgnoreCase);
         var rendered = pages.ToDictionary(
             p => p.ToLinkPath(),
-            p => MarkdownPageRenderer.Render(markdown[p.ToLinkPath()], p.Name.Title),
+            p => MarkdownPageRenderer.Render(markdown[p.ToLinkPath()], p.Name.Title, config.WebComponents.Tags),
             StringComparer.OrdinalIgnoreCase);
 
         var rootLink = config.RootPage;
@@ -98,7 +98,7 @@ public static class HtmlExporter
             Body: (link, stripTitle) =>
             {
                 if (!bodies.TryGetValue((link, stripTitle), out var body))
-                    bodies[(link, stripTitle)] = body = MarkdownPageRenderer.RenderBody(markdown[link], link, baseUrl, stripTitle);
+                    bodies[(link, stripTitle)] = body = MarkdownPageRenderer.RenderBody(markdown[link], link, baseUrl, stripTitle, config.WebComponents.Tags);
                 return body;
             },
             Title: link => rendered[link].Title);
@@ -132,6 +132,7 @@ public static class HtmlExporter
             return content;
         }
         foreach (var name in config.Layouts.Values.Append(SiteConfig.DefaultLayout).Distinct()) Layout(name);
+        var components = ComponentTags.Resolve(config.WebComponents, repo.RootPath, theme, baseUrl);
 
         TemplateContext NewContext(Dictionary<string, object?> page)
         {
@@ -155,7 +156,7 @@ public static class HtmlExporter
         {
             var link = page.ToLinkPath();
             var pageObject = pageObjects[link];
-            var html = ApplyLayouts((string)pageObject["layout"]!, NewContext(pageObject), rendered[link].Html);
+            var html = components.Inject(ApplyLayouts((string)pageObject["layout"]!, NewContext(pageObject), rendered[link].Html));
 
             var dest = Path.Combine(output, link.TrimStart('/').Replace('/', Path.DirectorySeparatorChar) + ".html");
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
@@ -181,7 +182,7 @@ public static class HtmlExporter
             var context = NewContext(page);
             var html = Parse(parser, source, "index.html").Render(context);
             html = ApplyLayouts(frontMatter.GetValueOrDefault("layout")?.ToString(), context, html);
-            File.WriteAllText(Path.Combine(output, "index.html"), html);
+            File.WriteAllText(Path.Combine(output, "index.html"), components.Inject(html));
         }
 
         foreach (var (relative, copyTo) in theme.Assets())

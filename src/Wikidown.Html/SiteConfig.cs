@@ -11,6 +11,10 @@ namespace Wikidown.Html;
 //     layouts:                  # page link path -> _layouts/<name>.html
 //       /Home: landing
 //       /Venues/*: venue        # every page under /Venues
+//     web_components:           # loaded on every page (see WebComponents)
+//       modules: [/assets/components/wikidown-gallery.js]
+//       styles: [/assets/components/wikidown-gallery.css]
+//       tags: [wikidown-gallery]
 public sealed record SiteConfig(
     string? Title,
     string? Description,
@@ -22,6 +26,7 @@ public sealed record SiteConfig(
     IReadOnlyList<string> ExcludeFromSite,
     IReadOnlyDictionary<string, string> Layouts,
     string? RootPage,
+    WebComponents WebComponents,
     IReadOnlyDictionary<string, object?> Values)
 {
     public const string DefaultLayout = "wikidown";
@@ -59,6 +64,7 @@ public sealed record SiteConfig(
             foreach (var (page, layout) in map)
                 if (layout is not null) layouts[NormalizePagePath(page)] = layout.ToString()!;
         var rootPage = wikidown?.GetValueOrDefault("root_page") as string;
+        var components = wikidown?.GetValueOrDefault("web_components") as Dictionary<string, object?>;
 
         return new SiteConfig(
             Get(values, "title"),
@@ -71,6 +77,10 @@ public sealed record SiteConfig(
             Core.PublishExclusions.Parse(yaml),
             layouts,
             rootPage is null ? null : NormalizePagePath(rootPage),
+            new WebComponents(
+                StringList(components, "modules"),
+                StringList(components, "styles"),
+                StringList(components, "tags").Select(t => t.ToLowerInvariant()).ToList()),
             all);
     }
 
@@ -92,11 +102,21 @@ public sealed record SiteConfig(
         catch (YamlDotNet.Core.YamlException e)
         {
             // Only fatal when the keys that need it are in there.
-            if (yaml.Contains("layouts:", StringComparison.Ordinal) || yaml.Contains("root_page:", StringComparison.Ordinal))
+            if (yaml.Contains("layouts:", StringComparison.Ordinal) || yaml.Contains("root_page:", StringComparison.Ordinal)
+                || yaml.Contains("web_components:", StringComparison.Ordinal))
                 throw new InvalidOperationException($"_config.yml: {e.Message}", e);
             return new(StringComparer.Ordinal);
         }
     }
+
+    private static List<string> StringList(Dictionary<string, object?>? map, string key) =>
+        map?.GetValueOrDefault(key) switch
+        {
+            List<object?> list => list.Select(v => v?.ToString()?.Trim()).OfType<string>().Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).ToList(),
+            string one when one.Trim().Length > 0 => [one.Trim()],
+            null => [],
+            var other => throw new InvalidOperationException($"_config.yml: wikidown.web_components.{key} must be a list, not {other}"),
+        };
 
     private static string? Get(Dictionary<string, string> values, string key) =>
         values.TryGetValue(key, out var v) && v.Length > 0 ? v : null;
@@ -120,3 +140,13 @@ public sealed record SiteConfig(
         return quoted[0] == '"' ? inner.Replace("\\\"", "\"").Replace("\\\\", "\\") : inner;
     }
 }
+
+// Custom elements a site loads on every page. Modules become
+// <script type="module"> tags at the end of <body> and styles become
+// stylesheet links in <head>, in config order. Tags names the custom
+// elements whose markup is raw HTML in a page: blank lines inside them
+// don't end the HTML block, the way <svg> blocks are already held whole.
+public sealed record WebComponents(
+    IReadOnlyList<string> Modules,
+    IReadOnlyList<string> Styles,
+    IReadOnlyList<string> Tags);

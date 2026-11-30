@@ -112,6 +112,131 @@ public class HtmlExporterTests : IDisposable
         Assert.Contains("&lt;svg&gt;\n\n&lt;/svg&gt;", html.Replace("\r", ""));
     }
 
+    private const string Gallery =
+        "<wikidown-gallery label=\"Photos\" columns=\"2\">\r\n" +
+        "  <figure>\r\n" +
+        "    <a href=\".attachments/a-full.jpg\"><img src=\".attachments/a.jpg\" alt=\"A\"></a>\r\n" +
+        "\r\n" +
+        "    <figcaption>First *photo*</figcaption>\r\n" +
+        "  </figure>\r\n" +
+        "\r\n" +
+        "  <figure><a href=\"B.md\"><img src=\".attachments/b.jpg\" alt=\"B\"></a></figure>\r\n" +
+        "</wikidown-gallery>\r\n";
+
+    [Fact]
+    public void Render_HoldsConfiguredCustomElementsTogether_OnlyWhenConfigured()
+    {
+        var markdown = "# Photos\r\n\r\n" + Gallery + "\r\nAfter.\r\n";
+
+        var held = MarkdownPageRenderer.Render(markdown, "Photos", ["wikidown-gallery"]).Html;
+        Assert.DoesNotContain("<p>  <figure>", held);
+        Assert.Contains("<figcaption>First *photo*</figcaption>", held);
+        Assert.Contains("<a href=\"B.html\">", held);
+        Assert.Contains("<p>After.</p>", held);
+
+        var plain = MarkdownPageRenderer.Render(markdown, "Photos").Html;
+        Assert.Contains("&lt;figcaption&gt;", plain);
+    }
+
+    [Fact]
+    public void Render_MatchesNestedCloseOfTheSameTag()
+    {
+        var markdown = "<x-box>\n<x-box>\n\ninner\n</x-box>\n\nstill inside\n</x-box>\n\n*after*\n";
+
+        var html = MarkdownPageRenderer.Render(markdown, "T", ["x-box"]).Html;
+
+        Assert.Contains("still inside\n</x-box>", html.Replace("\r", ""));
+        Assert.Contains("<em>after</em>", html);
+    }
+
+    private void WriteConfig(string yaml) =>
+        File.WriteAllText(Path.Combine(_wikiRoot, "_config.yml"), "title: Site\n" + yaml);
+
+    [Fact]
+    public void Export_InjectsWebComponentsOncePerPage_WithBaseUrl()
+    {
+        Seed();
+        WriteConfig(
+            "wikidown:\n" +
+            "  web_components:\n" +
+            "    styles:\n" +
+            "      - /assets/components/wikidown-gallery.css\n" +
+            "      - https://cdn.example.com/lib@1.2.3/theme.css\n" +
+            "    modules:\n" +
+            "      - /assets/components/wikidown-gallery.js\n" +
+            "      - https://cdn.example.com/lib@1.2.3/loader.js\n" +
+            "      - /assets/components/wikidown-gallery.js\n" +
+            "    tags: [wikidown-gallery]\n");
+
+        HtmlExporter.Export(_repo, new HtmlExportOptions(_output, BaseUrl: "/proj"));
+
+        foreach (var page in new[] { "Home.html", "Guides/Install.html", "index.html" })
+        {
+            var html = ReadOut(page);
+            var css = html.IndexOf("<link rel=\"stylesheet\" href=\"/proj/assets/components/wikidown-gallery.css\">", StringComparison.Ordinal);
+            var cdnCss = html.IndexOf("href=\"https://cdn.example.com/lib@1.2.3/theme.css\"", StringComparison.Ordinal);
+            var js = html.IndexOf("<script type=\"module\" src=\"/proj/assets/components/wikidown-gallery.js\"></script>", StringComparison.Ordinal);
+            var cdnJs = html.IndexOf("<script type=\"module\" src=\"https://cdn.example.com/lib@1.2.3/loader.js\"></script>", StringComparison.Ordinal);
+            Assert.True(css > 0 && cdnCss > css && cdnCss < html.IndexOf("</head>", StringComparison.Ordinal), page);
+            Assert.True(js > html.IndexOf("<body>", StringComparison.Ordinal) && cdnJs > js && cdnJs < html.IndexOf("</body>", StringComparison.Ordinal), page);
+            Assert.Equal(js, html.LastIndexOf("src=\"/proj/assets/components/wikidown-gallery.js\"", StringComparison.Ordinal) - "<script type=\"module\" ".Length);
+        }
+        Assert.True(File.Exists(Out("assets/components/wikidown-gallery.js")));
+        Assert.True(File.Exists(Out("assets/components/wikidown-gallery.css")));
+    }
+
+    [Fact]
+    public void Export_InjectsWebComponentsIntoCustomLayouts()
+    {
+        Seed();
+        Directory.CreateDirectory(Path.Combine(_wikiRoot, "_layouts"));
+        File.WriteAllText(Path.Combine(_wikiRoot, "_layouts", "bare.html"), "<html><head></head><body>{{ content }}</body></html>");
+        Directory.CreateDirectory(Path.Combine(_wikiRoot, "assets", "components"));
+        File.WriteAllText(Path.Combine(_wikiRoot, "assets", "components", "mine.js"), "export {};");
+        WriteConfig(
+            "wikidown:\n" +
+            "  layouts:\n" +
+            "    /Home: bare\n" +
+            "  web_components:\n" +
+            "    modules: [assets/components/mine.js]\n");
+
+        HtmlExporter.Export(_repo, new HtmlExportOptions(_output));
+
+        Assert.Contains("<script type=\"module\" src=\"/assets/components/mine.js\"></script>\n</body>", ReadOut("Home.html"));
+        Assert.True(File.Exists(Out("assets/components/mine.js")));
+    }
+
+    [Theory]
+    [InlineData("/assets/components/missing.js", "not found")]
+    [InlineData("/_components/gallery.js", "doesn't copy")]
+    [InlineData("http://cdn.example.com/x.js", "must be https://")]
+    [InlineData("../outside.js", "not a file in the wiki")]
+    public void Export_FailsOnUnshippableComponentModule(string module, string message)
+    {
+        Seed();
+        Directory.CreateDirectory(Path.Combine(_wikiRoot, "_components"));
+        File.WriteAllText(Path.Combine(_wikiRoot, "_components", "gallery.js"), "");
+        WriteConfig($"wikidown:\n  web_components:\n    modules: [\"{module}\"]\n");
+
+        var e = Assert.Throws<InvalidOperationException>(() => HtmlExporter.Export(_repo, new HtmlExportOptions(_output)));
+        Assert.Contains(message, e.Message);
+        Assert.False(Directory.Exists(_output));
+    }
+
+    [Fact]
+    public void Export_WithoutWebComponents_AddsNoModuleTags_AndKeepsGalleryMarkup()
+    {
+        Seed();
+        _repo.Write(new WikiPage(PagePath.Parse("/Photos"), "# Photos\n\n" + Gallery.Replace("\r\n\r\n", "\r\n")));
+
+        HtmlExporter.Export(_repo, new HtmlExportOptions(_output));
+
+        var html = ReadOut("Photos.html");
+        Assert.DoesNotContain("type=\"module\"", html);
+        Assert.Contains("<wikidown-gallery label=\"Photos\" columns=\"2\">", html);
+        Assert.Contains("<img src=\".attachments/a.jpg\" alt=\"A\">", html);
+    }
+
     [Fact]
     public void Export_RendersNavTreeWithActiveAndOpenState()
     {
