@@ -55,3 +55,6 @@ work that comes up after initial setup.
   documented."
 - "Run check-links and fix anything it flags."
 - "Walk the whole wiki and tell me if any page looks out of date."
+
+- "Turn the photos on the Oblivion Gallery page into a wikidown-gallery,
+  and turn the gallery on in _config.yml if it isn't already."

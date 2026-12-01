@@ -26,6 +26,7 @@
         <a href="#getting-started">Get started</a>
         <a href="#how">How it works</a>
         <a href="#publish">Publish</a>
+        <a href="#components">Galleries</a>
         <a href="#agents">For agents</a>
         <a href="https://github.com/markdav-is/Wikidown" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary" href="https://wikidown.app/">Open editor</a>
@@ -134,6 +135,39 @@ git add .github docs &amp;&amp; git commit -m "Publish wiki" &amp;&amp; git push
             <h3>Starter theme with a real nav tree</h3>
             <p>A left navigation that follows your <code>.order</code> files, active page highlighted, sections collapsible, responsive on phones. Styled like this page; it's plain CSS and Liquid in your repo, so restyle it however you like.</p>
             <p class="gs-note">The tree is built from <code>.order</code> on every export, so it never drifts from the wiki. Not on GitHub? The same <code>export-html</code> output deploys to GitLab Pages, Azure Static Web Apps, or any static host.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" class="section">
+      <div class="container">
+        <h2>Photo galleries and web components</h2>
+        <p class="section-lead">Add a gallery, or any custom element, to the published site. Pages stay plain HTML that reads fine on GitHub; <code>_config.yml</code> decides what brings them to life.</p>
+        <div class="gs-grid">
+          <div class="gs-lane">
+            <h3>Turn it on in <code>_config.yml</code></h3>
+            <pre><code>wikidown:
+  web_components:
+    modules:
+      - /assets/components/wikidown-gallery.js
+    styles:
+      - /assets/components/wikidown-gallery.css
+    tags:
+      - wikidown-gallery</code></pre>
+            <p class="gs-note">The gallery is built in. Load any other library, such as Web Awesome, from a CDN with a pinned <code>https://</code> URL, and swap implementations without touching a page. <a href="Site-Templates/Web-Components.html">Web Components</a></p>
+          </div>
+          <div class="gs-lane">
+            <h3>Write photos, get a lightbox</h3>
+            <pre><code>&lt;wikidown-gallery label="Opening night" columns="3"&gt;
+  &lt;figure&gt;
+    &lt;a href="photos/rabbits.jpg"&gt;
+      &lt;img src="photos/rabbits.jpg" alt="Rabbits"&gt;
+    &lt;/a&gt;
+    &lt;figcaption&gt;Copper rabbits&lt;/figcaption&gt;
+  &lt;/figure&gt;
+&lt;/wikidown-gallery&gt;</code></pre>
+            <p class="gs-note">A thumbnail grid that opens a full-screen viewer with arrow keys and captions. Without JavaScript it's still a grid of links, and <code>check-links</code> checks every image. <a href="Getting-Started/Photo-Galleries.html">Photo Galleries</a></p>
           </div>
         </div>
       </div>

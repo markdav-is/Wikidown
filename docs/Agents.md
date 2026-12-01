@@ -27,7 +27,7 @@ It carries the format rules, a `wikidown` command cheat sheet (which verb to
 reach for and when), the editing workflow, kanban boards, PDF export,
 publishing the site, site templates and `_data` files for docs and
 marketing sites (what goes in pages versus data versus layouts), clickable
-image maps, and a manual last-resort protocol
+image maps, web components such as the photo gallery, and a manual last-resort protocol
 for locked-down machines where the CLI can't run (no .NET plus an execution
 policy blocking the self-contained binary) — breadcrumb format, `.order`
 bookkeeping, and the move/delete invariants, so an agent can still edit

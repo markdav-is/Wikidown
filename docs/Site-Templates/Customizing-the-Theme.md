@@ -24,6 +24,10 @@ change. A file you've copied no longer picks up theme updates from newer
 CLI versions; delete it to go back to the built-in one. `wikidown pages`
 never overwrites existing files unless you pass `--force`.
 
+`wikidown pages --theme` also copies the built-in photo gallery,
+`assets/components/wikidown-gallery.js` and `.css`. Pages load them only
+when `_config.yml` turns them on; see [Web Components](Web-Components.md).
+
 For deployment, see [Publishing to GitHub
 Pages](../Getting-Started/Publishing-to-GitHub-Pages.md) and [Publishing to
 GitLab Pages](../Getting-Started/Publishing-to-GitLab-Pages.md).

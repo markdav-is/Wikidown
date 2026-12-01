@@ -166,7 +166,8 @@ The CLI behaves the same on Windows, macOS, and Linux:
   and validate that relative markdown links (`[x](../Foo/Bar.md)`), image
   references (`![x](../.attachments/pic.png)`, raw `<img src="...">`, and
   both targets of a click-through `[![alt](img.png)](full.png)`), and `href`s in
-  raw HTML and inline SVG (`<a href>`, `xlink:href`, `<image href>`) resolve to real files
+  raw HTML and inline SVG (`<a href>`, `xlink:href`, `<image href>`), and `src` on
+  custom elements (`<wa-lightbox-item src>`) resolve to real files
   relative to the linking page's folder (links inside code blocks and inline
   code are examples and are skipped). The match is case-exact on every
   platform, so a link that only resolves because Windows or macOS ignores
@@ -293,7 +294,9 @@ The CLI behaves the same on Windows, macOS, and Linux:
   install scripts, favicons); relative `.md` links rewritten to `.html` (including `href`s in raw HTML and
   inline SVG; an inline `<svg>` block stays one HTML block across blank lines),
   titles from the first heading, nav built live from `.order`, and
-  `_config.yml`'s `favicon` and `wikidown.exclude_from_site` honored. Uses theme files from
+  `_config.yml`'s `favicon` and `wikidown.exclude_from_site` honored, and the
+  modules and styles in `wikidown.web_components` added to every page (see
+  [Web Components](Site-Templates/Web-Components.md)). Uses theme files from
   the wiki root when present (so customizations apply) and the built-in
   copy otherwise. A leftover `_data/navigation.yml` is ignored, with a warning. `--base-url` prefixes
   theme links for sites served under a path (GitLab project sites);

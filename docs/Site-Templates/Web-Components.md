@@ -91,7 +91,8 @@ SVG:
 ## The built-in gallery
 
 `<wikidown-gallery>` comes with the starter theme, so the config above
-works with no files to copy. It shows a grid of thumbnails, and clicking
+works with no files to copy. For a step-by-step guide, see [Photo
+Galleries](../Getting-Started/Photo-Galleries.md). It shows a grid of thumbnails, and clicking
 one opens a full-screen viewer with previous and next buttons, arrow keys,
 and Escape to close. With JavaScript off, it is still a grid, and each
 thumbnail links to its full image.

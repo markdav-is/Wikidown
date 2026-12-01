@@ -299,3 +299,21 @@ relative-`.md` rule as markdown links. Wikidown treats these as links:
 
 For a full walkthrough with styling, accessibility and mobile tips, see
 [Clickable Maps with Inline SVG](Clickable-Maps.md).
+
+### Custom elements (web components)
+
+Custom elements, HTML tags with a hyphen in the name such as
+`<wikidown-gallery>`, are raw HTML like any other. The published site
+loads the scripts that bring them to life from `_config.yml`, never from a
+`<script>` in the page, so a page should still read well without them:
+real links, images and alt text.
+
+*   **`check-links`** also checks `src` on any custom element, such as
+    `<wa-lightbox-item src="photo.jpg">`.
+*   **Blank lines** end the block, as for any raw HTML, unless the tag is
+    listed under `wikidown.web_components.tags` in `_config.yml`. Then
+    `export-html` keeps the block whole and publishes it exactly as
+    written. GitHub still splits it at a blank line.
+
+See [Photo Galleries](Photo-Galleries.md) and [Web
+Components](../Site-Templates/Web-Components.md).

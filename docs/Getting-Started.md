@@ -28,6 +28,7 @@ Welcome to Wikidown. This folder is itself a Wikidown-format wiki.
 - [Site Templates](Site-Templates.md) — publish the wiki as a docs site or a marketing site: custom layouts, landing pages, and data-driven templates
 - [Kanban](Getting-Started/Kanban.md) — keep a simple To Do / Doing / Done board in your wiki with `wikidown kanban init`
 - [Clickable Maps](Getting-Started/Clickable-Maps.md) — turn an image into a map whose areas link to pages, with inline SVG and no JavaScript
+- [Photo Galleries](Getting-Started/Photo-Galleries.md) — show a set of photos as a thumbnail grid that opens a full-screen viewer on the published site
 - [CLI](CLI.md) — the `wikidown` command
 - [Editor](Editor.md) — browser editor
 - [Agents](Agents.md) — drop-in Claude + Copilot configs

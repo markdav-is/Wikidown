@@ -9,16 +9,10 @@ For how to update an existing install, see
 ## Unreleased
 
 Not in a release yet. The web editor changes go live when the editor at
-`https://wikidown.app/` is next deployed; the `move` changes ship with the
-next CLI version.
+`https://wikidown.app/` is next deployed.
 
 ### What changed
 
-- **Web components in published sites.** `wikidown.web_components` in
-  `_config.yml` adds component modules and styles to every exported page,
-  from a CDN or from the wiki. A built-in `<wikidown-gallery>` shows a
-  photo grid with a lightbox, and `check-links` checks `src` on custom
-  elements. See [Web Components](Site-Templates/Web-Components.md).
 - **Web editor: sign in, then pick a repository.** The home page is the
   sign-in page: Sign in with GitHub, or a personal access token. After
   that, "Open a wiki" lists your repositories with a search box and the
@@ -43,13 +37,53 @@ next CLI version.
 - **Web editor: sample wiki.** "Try the sample wiki" on the home page opens
   a wiki stored only in your browser, so you can try the editor without
   signing in or committing anything.
+
+## 0.15.0 — 1 December 2026
+
+Published sites can use web components: custom HTML elements such as a
+photo gallery, loaded from a CDN or from the wiki.
+
+### What changed
+
+- **Web components in published sites.** A `web_components` section
+  under `wikidown:` in `_config.yml` lists component modules and styles,
+  and `export-html` adds them to every page, whatever its layout. CDN
+  URLs (`https://`, with a pinned version) are the easy way to use a
+  public library such as Web Awesome. A local path that isn't in the wiki,
+  or wouldn't be copied to the site, stops the export instead of
+  publishing a broken link. See
+  [Web Components](Site-Templates/Web-Components.md).
+- **Built-in photo gallery.** `<wikidown-gallery>` comes with the starter
+  theme: a grid of thumbnails that opens a full-screen viewer with
+  previous and next buttons, arrow keys and Escape. With JavaScript off,
+  it is still a grid of links to the full images.
+- **Component blocks stay whole.** Custom elements listed under `tags:`
+  keep their HTML block together across blank lines, as inline `<svg>`
+  already did, and their contents are published exactly as written.
+- **Fix: inline SVG with a self-closing `<svg/>` inside.** A nested
+  self-closing `<svg .../>` no longer stops the outer `<svg>` block from
+  being held together.
+- **`check-links` checks `src` on custom elements,** such as
+  `<wa-lightbox-item src="…">`.
 - **`wikidown move` moves a folder that has no page of its own.** Its
   subpages go with it.
 - **`wikidown move` keeps a renamed page in place.** Renaming a page within
   the same folder keeps its position in `.order`; before, it went to the
   end.
 
+### Where to get it
+
+| Component | Link |
+|---|---|
+| `wikidown` CLI (NuGet global tool) | [Wikidown.Cli 0.15.0](https://www.nuget.org/packages/Wikidown.Cli/0.15.0) — `dotnet tool update -g Wikidown.Cli` |
+| `Wikidown.Core` library | [Wikidown.Core 0.15.0](https://www.nuget.org/packages/Wikidown.Core/0.15.0) |
+| Self-contained CLI binaries (no .NET needed) | [GitHub Release cli-v0.15.0](https://github.com/markdav-is/Wikidown/releases/tag/cli-v0.15.0) — win/linux/osx, x64 and arm64; or re-run the [install script](CLI.md) |
+
+The agent skill files that `wikidown init` installs gain a Web components
+section; run `wikidown init --force` after updating to pick it up.
+
 ## 0.14.1 — 14 November 2026
+
 
 The agent files that `wikidown init` installs now cover everything
 Wikidown does, not just page editing. The `wikidown` skill adds
