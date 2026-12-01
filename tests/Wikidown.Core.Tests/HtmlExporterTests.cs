@@ -149,6 +149,56 @@ public class HtmlExporterTests : IDisposable
         Assert.Contains("<em>after</em>", html);
     }
 
+    [Fact]
+    public void Render_KeepsHeldBlockContentVerbatim_IncludingBlankLines()
+    {
+        var markdown = "<x-code>\r\n<pre>first\r\n\r\nsecond</pre>\r\n</x-code>\r\n\r\n*after*\r\n";
+
+        var html = MarkdownPageRenderer.Render(markdown, "T", ["x-code"]).Html.Replace("\r", "");
+
+        Assert.Contains("<x-code>\n<pre>first\n\nsecond</pre>\n</x-code>", html);
+        Assert.Contains("<em>after</em>", html);
+        Assert.DoesNotContain("wikidown-held", html);
+    }
+
+    [Fact]
+    public void Render_SelfClosingNestedSvg_DoesNotSwallowTheRestOfThePage()
+    {
+        var markdown = "<svg viewBox=\"0 0 10 10\">\n  <svg viewBox=\"0 0 1 1\"/>\n\n  <a href=\"B.md\"><circle r=\"1\"/></a>\n</svg>\n\n*after*\n";
+
+        var html = MarkdownPageRenderer.Render(markdown, "T").Html;
+
+        Assert.Contains("<a href=\"B.html\"><circle r=\"1\"/></a>", html);
+        Assert.Contains("<em>after</em>", html);
+        Assert.DoesNotContain("<p>", html.Replace("<p><em>after</em></p>", ""));
+    }
+
+    [Fact]
+    public void Export_DedupesOnlyAgainstRealStylesheetAndModuleTags()
+    {
+        Seed();
+        Directory.CreateDirectory(Path.Combine(_wikiRoot, "_layouts"));
+        File.WriteAllText(Path.Combine(_wikiRoot, "_layouts", "bare.html"),
+            "<html><head><link rel=\"stylesheet\" href=\"https://cdn.example.com/a.css?x=1&amp;y=2\"></head><body>" +
+            "<a href=\"https://cdn.example.com/b.css\">download</a><script src=\"https://cdn.example.com/m.js\"></script>" +
+            "<script type=\"module\" src=\"https://cdn.example.com/n.js\"></script>{{ content }}</body></html>");
+        WriteConfig(
+            "wikidown:\n" +
+            "  layouts:\n" +
+            "    /Home: bare\n" +
+            "  web_components:\n" +
+            "    styles: [\"https://cdn.example.com/a.css?x=1&y=2\", https://cdn.example.com/b.css]\n" +
+            "    modules: [https://cdn.example.com/m.js, https://cdn.example.com/n.js]\n");
+
+        HtmlExporter.Export(_repo, new HtmlExportOptions(_output));
+
+        var html = ReadOut("Home.html");
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "a\\.css"));
+        Assert.Contains("<link rel=\"stylesheet\" href=\"https://cdn.example.com/b.css\">", html);
+        Assert.Contains("<script type=\"module\" src=\"https://cdn.example.com/m.js\"></script>", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "n\\.js"));
+    }
+
     private void WriteConfig(string yaml) =>
         File.WriteAllText(Path.Combine(_wikiRoot, "_config.yml"), "title: Site\n" + yaml);
 
@@ -211,6 +261,9 @@ public class HtmlExporterTests : IDisposable
     [InlineData("/_components/gallery.js", "doesn't copy")]
     [InlineData("http://cdn.example.com/x.js", "must be https://")]
     [InlineData("../outside.js", "not a file in the wiki")]
+    [InlineData("/Home.md", "isn't copied")]
+    [InlineData("Gemfile", "isn't copied")]
+    [InlineData("/index.html", "isn't copied")]
     public void Export_FailsOnUnshippableComponentModule(string module, string message)
     {
         Seed();
