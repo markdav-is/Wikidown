@@ -34,6 +34,23 @@ public class LinkCheckerTests : IDisposable
     }
 
     [Fact]
+    public void Check_FollowsSrcOnCustomElements()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, ".attachments"));
+        File.WriteAllBytes(Path.Combine(_root, ".attachments", "ok.jpg"), [1]);
+        _repo.Write(new WikiPage(PagePath.Parse("/A"),
+            "<wa-lightbox>\r\n" +
+            "  <wa-lightbox-item src=\".attachments/ok.jpg\"></wa-lightbox-item>\r\n" +
+            "  <wa-lightbox-item src=\".attachments/gone.jpg\" data-src=\"x.jpg\"></wa-lightbox-item>\r\n" +
+            "</wa-lightbox>\r\n" +
+            "<video src=\"not-custom.mp4\"></video> `<my-el src=\"code.jpg\">`\r\n"));
+
+        var issue = Assert.Single(LinkChecker.Check(_repo));
+        Assert.Equal(".attachments/gone.jpg", issue.Target);
+        Assert.Equal(3, issue.LineNumber);
+    }
+
+    [Fact]
     public void Check_IgnoresLinksInsideCode()
     {
         _repo.Write(new WikiPage(PagePath.Parse("/A"),

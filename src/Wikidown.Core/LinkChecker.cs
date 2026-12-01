@@ -80,6 +80,7 @@ public static partial class LinkChecker
         return LinkTarget().Matches(line).Where(m => !InCode(m.Index)).Select(m => m.Groups[1])
             .Concat(ImgSrc().Matches(line).Where(m => !InCode(m.Index)).Select(m => m.Groups["src"]))
             .Concat(HtmlHref().Matches(line).Where(m => !InCode(m.Index)).Select(m => m.Groups["href"]))
+            .Concat(CustomElementSrc().Matches(line).Where(m => !InCode(m.Index)).Select(m => m.Groups["src"]))
             .OrderBy(g => g.Index);
     }
 
@@ -98,6 +99,11 @@ public static partial class LinkChecker
 
     [GeneratedRegex(@"<img\b[^>]*?\bsrc\s*=\s*(?:""(?<src>[^""]*)""|'(?<src>[^']*)')", RegexOptions.IgnoreCase)]
     private static partial Regex ImgSrc();
+
+    // src on a custom element (a hyphenated tag such as <wa-lightbox-item>),
+    // which web components use for the image or file they show.
+    [GeneratedRegex(@"<[a-z][a-z0-9]*-[a-z0-9._-]*\b[^>]*?\ssrc\s*=\s*(?:""(?<src>[^""]*)""|'(?<src>[^']*)')", RegexOptions.IgnoreCase)]
+    private static partial Regex CustomElementSrc();
 
     // href (or SVG 1.1's xlink:href) on a raw HTML/SVG <a> or an SVG <image>,
     // e.g. the clickable regions of an inline SVG map. The \s before the

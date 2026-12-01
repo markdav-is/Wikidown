@@ -14,6 +14,11 @@ next CLI version.
 
 ### What changed
 
+- **Web components in published sites.** `wikidown.web_components` in
+  `_config.yml` adds component modules and styles to every exported page,
+  from a CDN or from the wiki. A built-in `<wikidown-gallery>` shows a
+  photo grid with a lightbox, and `check-links` checks `src` on custom
+  elements. See [Web Components](Site-Templates/Web-Components.md).
 - **Web editor: sign in, then pick a repository.** The home page is the
   sign-in page: Sign in with GitHub, or a personal access token. After
   that, "Open a wiki" lists your repositories with a search box and the

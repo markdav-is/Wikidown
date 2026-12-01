@@ -38,6 +38,7 @@ wiki with no `_layouts/` still renders with the stock theme.
 | `wikidown.root_page` | Page rendered as the site's `index.html` with URL `/`. |
 | `wikidown.layouts` | Map of page path (`/Home`, `/Venues/*`) to layout name. |
 | `wikidown.exclude_from_site` | Page paths (with their subpages) to leave out of the site. |
+| `wikidown.web_components` | `modules`, `styles` and `tags` for custom elements on every page. See [Web Components](Web-Components.md). |
 
 Page paths can be written `/Home`, `Home`, or `Home.md`.
 

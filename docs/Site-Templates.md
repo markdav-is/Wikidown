@@ -52,6 +52,8 @@ editor, and to AI agents. Everything about presentation lives in
 - [Data-Driven Templates](Site-Templates/Data-Driven-Templates.md): `_data/`
   files, `site.pages`, `wiki_body`, per-page layouts, and `root_page`, with
   worked examples.
+- [Web Components](Site-Templates/Web-Components.md): load custom
+  elements from a CDN or the wiki, and the built-in photo gallery.
 - [Template Reference](Site-Templates/Template-Reference.md): every `site`
   and `page` variable, every filter, the `_config.yml` keys, and links to
   the Liquid, Fluid, and Jekyll documentation.

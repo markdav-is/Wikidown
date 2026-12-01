@@ -18,5 +18,7 @@
     <EmbeddedResource Include="Theme\_layouts\wikidown.html" LogicalName="theme/_layouts/wikidown.html" />
     <EmbeddedResource Include="Theme\_includes\nav-tree.html" LogicalName="theme/_includes/nav-tree.html" />
     <EmbeddedResource Include="Theme\assets\wikidown.css" LogicalName="theme/assets/wikidown.css" />
+    <EmbeddedResource Include="Theme\assets\components\wikidown-gallery.js" LogicalName="theme/assets/components/wikidown-gallery.js" />
+    <EmbeddedResource Include="Theme\assets\components\wikidown-gallery.css" LogicalName="theme/assets/components/wikidown-gallery.css" />
   </ItemGroup>
 </Project>

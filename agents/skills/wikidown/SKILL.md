@@ -287,6 +287,38 @@ generated HTML. Full reference with worked examples:
 https://wikidown.org/Site-Templates.html ·
 https://wikidown.org/Site-Templates/Template-Reference.html
 
+## Web components
+
+Custom elements (`<wikidown-gallery>`, `<wa-lightbox>`) run on the
+exported site. Load them in `_config.yml`, never with a `<script>` in a
+page:
+
+```yaml
+wikidown:
+  web_components:
+    modules:              # <script type="module">, end of every page's <body>
+      - /assets/components/wikidown-gallery.js
+      - https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@3.15.0/dist-cdn/webawesome.loader.js
+    styles:               # stylesheet links in every page's <head>
+      - /assets/components/wikidown-gallery.css
+    tags:                 # elements whose blocks may contain blank lines
+      - wikidown-gallery
+```
+
+- CDN URLs are fine and encouraged for public libraries: `https://` only,
+  with the exact version pinned. Local paths are from the wiki root and
+  must exist (export fails otherwise); keep them under `assets/components/`,
+  since `_` and `.` folders aren't copied.
+- `wikidown-gallery.js` and `.css` are built in. Gallery markup: one
+  `<figure>` per photo, `<a href="full.jpg">` around an `<img>` thumbnail
+  with alt text, optional `<figcaption>`; attributes `label`, `columns`.
+- Write the HTML so it still reads well without JavaScript (and on
+  github.com, which strips custom tags): real links, images, alt text.
+- Without a `tags` entry, a blank line ends the HTML block and the rest
+  renders as markdown. Markdown inside a held block stays raw text.
+- `check-links` checks `src` on any hyphenated tag (`<wa-lightbox-item src>`).
+- The web editor's preview doesn't run components; it shows the fallback.
+
 ## Clickable image maps
 
 To make areas of an image link to pages, put an inline `<svg>` in the page:

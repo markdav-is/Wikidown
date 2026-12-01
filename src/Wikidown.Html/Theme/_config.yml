@@ -27,3 +27,14 @@ description: ""
 #   root_page: /Home
 #   layouts:
 #     /Home: landing
+#   # Web components added to every page: modules load as
+#   # <script type="module">, styles as stylesheets. Use https:// URLs
+#   # (pin the version) for a CDN, or paths in the wiki. Tags are custom
+#   # elements whose blocks may contain blank lines. See Site Templates.
+#   web_components:
+#     modules:
+#       - /assets/components/wikidown-gallery.js
+#     styles:
+#       - /assets/components/wikidown-gallery.css
+#     tags:
+#       - wikidown-gallery
