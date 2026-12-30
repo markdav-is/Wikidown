@@ -1,0 +1,64 @@
+/* Styles for the example <contact-form>. The colors come from the starter
+ * theme's variables, with fallbacks for other themes. */
+
+contact-form {
+  display: block;
+  max-width: 36rem;
+  margin: 1.25rem 0;
+}
+
+contact-form label {
+  display: block;
+  margin: 1rem 0 0.3rem;
+  font-weight: 600;
+}
+
+contact-form input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+contact-form select,
+contact-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--c-muted, #4a5a75);
+  border-radius: 6px;
+  background: var(--c-surface, #fff);
+  color: var(--c-ink, #1f2a40);
+  font: inherit;
+}
+
+contact-form textarea {
+  resize: vertical;
+}
+
+contact-form button {
+  margin-top: 1.25rem;
+  padding: 0.65rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--c-accent, #1b6ec2);
+  color: var(--c-accent-ink, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+contact-form form[aria-busy="true"] button {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+contact-form :is(input, select, textarea, button):focus-visible {
+  outline: 3px solid var(--c-accent, #1b6ec2);
+  outline-offset: 2px;
+}
+
+contact-form .contact-form-status {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--c-accent, #1b6ec2);
+  background: var(--c-surface, #fff);
+}
+
+contact-form .contact-form-status[data-state="error"] {
+  border-color: #b3261e;
+}

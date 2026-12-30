@@ -312,8 +312,11 @@ wikidown:
 - `wikidown-gallery.js` and `.css` are built in. Gallery markup: one
   `<figure>` per photo, `<a href="full.jpg">` around an `<img>` thumbnail
   with alt text, optional `<figcaption>`; attributes `label`, `columns`.
-- Write the HTML so it still reads well without JavaScript (and on
-  github.com, which strips custom tags): real links, images, alt text.
+- Design for the exported site. Write HTML that still works without
+  JavaScript (real links, images, forms); the github.com view of the page
+  doesn't matter.
+- Contact form: copy the `<contact-form>` example (Formspree) from
+  https://wikidown.org/Site-Templates/Contact-Form.html
 - Without a `tags` entry, a blank line ends the HTML block and the rest
   renders as markdown. Markdown inside a held block stays raw text.
 - `check-links` checks `src` on any hyphenated tag (`<wa-lightbox-item src>`).

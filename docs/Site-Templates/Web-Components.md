@@ -10,10 +10,10 @@ Web components are browser-standard custom HTML tags (`<wikidown-gallery>`,
 `<wa-lightbox>`), each defined by a JavaScript module. Wikidown's rules for
 them:
 
-1. **They run on the exported site only.** Pages hold plain HTML that
-   still makes sense without JavaScript: real links, images, alt text. On
-   github.com, in the web editor's preview, and in a PDF, readers see that
-   fallback.
+1. **They run on the exported site only.** That is the view to design for.
+   Write HTML that still works without JavaScript: real links, images,
+   forms. The web editor's preview, PDFs and github.com don't run
+   components, and github.com also strips some tags, such as forms.
 2. **Config loads them, not pages.** A page never carries a `<script>`
    tag. `_config.yml` lists the modules and styles, and `export-html` adds
    them to every page, whatever its layout.
@@ -148,3 +148,9 @@ later without editing pages.
 The built-in gallery and Web Awesome can be loaded together. A tag can be
 defined only once per page, so never load two modules that both define
 the same tag.
+
+## Example: a contact form
+
+[Contact Form](Contact-Form.md) is a small component to copy and adapt. It
+sends an ordinary HTML form to Formspree without leaving the page, and
+shows how to write your own component as a single file with no build step.

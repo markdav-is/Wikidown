@@ -26,7 +26,7 @@
         <a href="#getting-started">Get started</a>
         <a href="#how">How it works</a>
         <a href="#publish">Publish</a>
-        <a href="#components">Galleries</a>
+        <a href="#components">Components</a>
         <a href="#agents">For agents</a>
         <a href="https://github.com/markdav-is/Wikidown" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary" href="https://wikidown.app/">Open editor</a>
@@ -142,8 +142,8 @@ git add .github docs &amp;&amp; git commit -m "Publish wiki" &amp;&amp; git push
 
     <section id="components" class="section">
       <div class="container">
-        <h2>Photo galleries and web components</h2>
-        <p class="section-lead">Add a gallery, or any custom element, to the published site. Pages stay plain HTML that reads fine on GitHub; <code>_config.yml</code> decides what brings them to life.</p>
+        <h2>Photo galleries, contact forms and web components</h2>
+        <p class="section-lead">Add a gallery, a contact form, or any custom element to the published site. Pages hold plain HTML that works without JavaScript; <code>_config.yml</code> decides what brings it to life.</p>
         <div class="gs-grid">
           <div class="gs-lane">
             <h3>Turn it on in <code>_config.yml</code></h3>
@@ -168,6 +168,25 @@ git add .github docs &amp;&amp; git commit -m "Publish wiki" &amp;&amp; git push
   &lt;/figure&gt;
 &lt;/wikidown-gallery&gt;</code></pre>
             <p class="gs-note">A thumbnail grid that opens a full-screen viewer with arrow keys and captions. Without JavaScript it's still a grid of links, and <code>check-links</code> checks every image. <a href="Getting-Started/Photo-Galleries.html">Photo Galleries</a></p>
+          </div>
+          <div class="gs-lane">
+            <h3>Add a contact form</h3>
+            <pre><code>&lt;contact-form success="Thanks!"&gt;
+  &lt;form action="https://formspree.io/f/YOUR_ID"
+        method="POST"&gt;
+    &lt;label for="email"&gt;Email&lt;/label&gt;
+    &lt;input id="email" name="email" type="email"&gt;
+    &lt;button type="submit"&gt;Send&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/contact-form&gt;</code></pre>
+            <p class="gs-note">An ordinary HTML form, sent through Formspree without leaving the page. Your site stays static, with no server to run. <a href="Site-Templates/Contact-Form.html">Contact Form</a></p>
+          </div>
+          <div class="gs-lane">
+            <h3>Copy it, or write your own</h3>
+            <pre><code>docs/assets/components/
+  contact-form.js
+  contact-form.css</code></pre>
+            <p class="gs-note">The contact form is an example to copy: one script and one stylesheet, with no build step. Change it, or use it as the pattern for your own component. <a href="assets/components/contact-form.js">Read the script</a></p>
           </div>
         </div>
       </div>
