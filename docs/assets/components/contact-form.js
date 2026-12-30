@@ -48,8 +48,9 @@ class ContactForm extends HTMLElement {
         headers: { Accept: "application/json" },
       });
       if (response.ok) {
-        form.reset();
-        form.hidden = true;
+        // Not form.reset() or form.hidden: fields with those names hide them.
+        HTMLFormElement.prototype.reset.call(form);
+        form.setAttribute("hidden", "");
         status.dataset.state = "success";
         status.textContent = this.getAttribute("success") || "Thanks! Your message has been sent.";
         // The button that had focus is now hidden.
