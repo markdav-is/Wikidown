@@ -74,18 +74,35 @@ public static partial class SiteData
     {
         var stream = new YamlStream();
         stream.Load(new StringReader(yaml));
-        return stream.Documents.Count == 0 ? null : Convert(stream.Documents[0].RootNode);
+        return stream.Documents.Count == 0 ? null : Convert(stream.Documents[0].RootNode, new(ReferenceEqualityComparer.Instance));
     }
 
-    private static object? Convert(YamlNode node) => node switch
+    // An alias can point at a node that contains it. Only the nodes above the
+    // current one are tracked, so using an anchor twice stays legal.
+    // By reference: YamlNode's own equality walks the children.
+    private static object? Convert(YamlNode node, HashSet<YamlNode> ancestors)
     {
-        YamlMappingNode map => map.Children.Aggregate(
-            new Dictionary<string, object?>(StringComparer.Ordinal),
-            (d, kv) => { d[((YamlScalarNode)kv.Key).Value ?? ""] = Convert(kv.Value); return d; }),
-        YamlSequenceNode list => list.Children.Select(Convert).ToList(),
-        YamlScalarNode scalar => Scalar(scalar),
-        _ => null,
-    };
+        if (node is YamlScalarNode scalar) return Scalar(scalar);
+        if (!ancestors.Add(node))
+            throw Error(node, "an alias refers to a node that contains it");
+        object? value = node switch
+        {
+            YamlMappingNode map => map.Children.Aggregate(
+                new Dictionary<string, object?>(StringComparer.Ordinal),
+                (d, kv) => { d[Key(kv.Key)] = Convert(kv.Value, ancestors); return d; }),
+            YamlSequenceNode list => list.Children.Select(n => Convert(n, ancestors)).ToList(),
+            _ => null,
+        };
+        ancestors.Remove(node);
+        return value;
+    }
+
+    private static string Key(YamlNode key) => key is YamlScalarNode scalar
+        ? scalar.Value ?? ""
+        : throw Error(key, "mapping keys must be plain values, not lists or maps");
+
+    private static YamlException Error(YamlNode node, string message) =>
+        new(node.Start, node.End, $"line {node.Start.Line}: {message}");
 
     // Plain scalars typed the way Jekyll's YAML loader (Psych, YAML 1.1)
     // types them, so `price: 5` sorts as a number and `draft: no` is false.

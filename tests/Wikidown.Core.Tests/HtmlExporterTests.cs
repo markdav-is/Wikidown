@@ -655,6 +655,37 @@ public class HtmlExporterTests : IDisposable
         Assert.Contains("[Home /Home.html][Guides /]", ReadOut("Home.html"));
     }
 
+    [Theory]
+    [InlineData("ok: 1\na: &x [*x]\n", "line 2: an alias refers to")]
+    [InlineData("a: &x\n  b:\n    c: *x\n", "an alias refers to")]
+    [InlineData("? [a]\n: 1\n", "line 1: mapping keys must be")]
+    public void Export_UnconvertibleYamlData_NamesTheFile(string yaml, string message)
+    {
+        Seed();
+        WriteWikiFile("_data/bad.yml", yaml);
+        var e = Assert.Throws<InvalidOperationException>(() => HtmlExporter.Export(_repo, new HtmlExportOptions(_output)));
+        Assert.StartsWith("_data/bad.yml: ", e.Message);
+        Assert.Contains(message, e.Message);
+    }
+
+    [Fact]
+    public void FromYaml_ReusedAnchors_ConvertEachTime()
+    {
+        var data = (Dictionary<string, object?>)SiteData.FromYaml("base: &b { n: [1] }\none: *b\nboth: [*b, { in: *b }]\n")!;
+        static object? N(object? map) => ((Dictionary<string, object?>)map!)["n"];
+        var both = (List<object?>)data["both"]!;
+        Assert.Equal(new List<object?> { 1L }, N(data["one"]));
+        Assert.Equal(new List<object?> { 1L }, N(both[0]));
+        Assert.Equal(new List<object?> { 1L }, N(((Dictionary<string, object?>)both[1]!)["in"]));
+    }
+
+    [Fact]
+    public void SiteConfig_CyclicYaml_IsAConfigError()
+    {
+        var e = Assert.Throws<InvalidOperationException>(() => SiteConfig.Parse("wikidown:\n  layouts: &x { a: *x }\n"));
+        Assert.StartsWith("_config.yml: ", e.Message);
+    }
+
     [Fact]
     public void Export_RootPage_MustBePublished()
     {
