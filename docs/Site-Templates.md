@@ -54,6 +54,8 @@ editor, and to AI agents. Everything about presentation lives in
   worked examples.
 - [Web Components](Site-Templates/Web-Components.md): load custom
   elements from a CDN or the wiki, and the built-in photo gallery.
+- [Contact Form](Site-Templates/Contact-Form.md): an example component that
+  sends a form through Formspree.
 - [Template Reference](Site-Templates/Template-Reference.md): every `site`
   and `page` variable, every filter, the `_config.yml` keys, and links to
   the Liquid, Fluid, and Jekyll documentation.
