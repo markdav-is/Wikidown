@@ -38,6 +38,38 @@ Not in a release yet. The web editor changes go live when the editor at
   a wiki stored only in your browser, so you can try the editor without
   signing in or committing anything.
 
+## 0.15.1 — 30 December 2026
+
+A maintenance release: security updates for bundled packages, and clearer
+errors for bad YAML. Updating is recommended.
+
+### What changed
+
+- **Security updates for bundled packages.** YamlDotNet is now 18.1.2
+  ([GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h))
+  and System.Security.Cryptography.Pkcs is 8.0.2
+  ([GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx),
+  [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)).
+- **Fix: YAML that refers to itself no longer crashes `export-html`.** A
+  `_data` file with an alias to a value that contains it now stops the
+  export with an error naming the file and line. So does a list or map
+  used as a key.
+- **Example: a contact form.** `<contact-form>` is a component to copy
+  into your wiki. It sends an ordinary HTML form through Formspree without
+  leaving the page. See [Contact Form](Site-Templates/Contact-Form.md).
+
+### Where to get it
+
+| Component | Link |
+|---|---|
+| `wikidown` CLI (NuGet global tool) | [Wikidown.Cli 0.15.1](https://www.nuget.org/packages/Wikidown.Cli/0.15.1) — `dotnet tool update -g Wikidown.Cli` |
+| `Wikidown.Core` library | [Wikidown.Core 0.15.1](https://www.nuget.org/packages/Wikidown.Core/0.15.1) |
+| Self-contained CLI binaries (no .NET needed) | [GitHub Release cli-v0.15.1](https://github.com/markdav-is/Wikidown/releases/tag/cli-v0.15.1) — win/linux/osx, x64 and arm64; or re-run the [install script](CLI.md) |
+
+The agent skill files that `wikidown init` installs now point to the
+contact form example; run `wikidown init --force` after updating to pick
+it up.
+
 ## 0.15.0 — 1 December 2026
 
 Published sites can use web components: custom HTML elements such as a
